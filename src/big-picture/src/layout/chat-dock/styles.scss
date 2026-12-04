@@ -1,0 +1,94 @@
+.bp-chat-dock__root {
+  display: contents;
+}
+
+.bp-chat-dock {
+  width: 360px;
+  flex: 0 0 360px;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  z-index: 90;
+  background: #111114;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+
+  button,
+  [role="button"],
+  [role="menuitem"],
+  input,
+  select,
+  textarea,
+  a[href],
+  [tabindex]:not([tabindex="-1"]) {
+    position: relative;
+    transition: outline-color 0.12s ease, border-color 0.12s ease,
+      background-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+
+    &:focus,
+    &:focus-visible,
+    &[data-focus-visible="true"],
+    &[data-focused="true"] {
+      border: 2px solid var(--bp-highlight, #30edc5) !important;
+      outline: 2px solid var(--bp-highlight, #30edc5) !important;
+      outline-offset: -2px !important;
+      background-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bp-highlight, #30edc5) 45%, transparent) !important;
+      border-radius: 8px;
+      z-index: 2;
+    }
+  }
+
+  button[title],
+  [role="button"][title] {
+    &:hover::after,
+    &:focus-visible::after,
+    &:focus::after,
+    &[data-focus-visible="true"]::after {
+      content: attr(title);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      right: 0;
+      max-width: 220px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(12, 12, 16, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 999;
+    }
+  }
+}
+
+.bp-chat-dock__backdrop {
+  display: none;
+}
+
+@media (max-width: 1149px) {
+  .bp-chat-dock {
+    position: fixed;
+    top: var(--big-picture-header-height);
+    right: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    height: auto;
+    z-index: 110;
+  }
+
+  .bp-chat-dock__backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--big-picture-header-height) 0 0 0;
+    z-index: 105;
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(2px);
+  }
+}

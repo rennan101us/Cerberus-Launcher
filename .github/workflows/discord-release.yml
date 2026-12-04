@@ -1,0 +1,73 @@
+name: Notify Discord Releases (Imp)
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify-discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post release to Discord #updates via Imp webhook
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_UPDATES_WEBHOOK_URL }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_DATE: ${{ github.event.release.published_at }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          node - <<'EOF'
+          const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+          if (!webhookUrl) {
+            console.error("DISCORD_UPDATES_WEBHOOK_URL secret is not configured.");
+            process.exit(1);
+          }
+
+          const name = process.env.RELEASE_NAME || process.env.RELEASE_TAG;
+          const tag = process.env.RELEASE_TAG || "";
+          const url = process.env.RELEASE_URL || "";
+          const date = (process.env.RELEASE_DATE || new Date().toISOString()).slice(0, 10);
+          const body = (process.env.RELEASE_BODY || "").trim();
+
+          const fullMessage = [
+            `# 🚀 ${name} (\`${tag}\`)`,
+            `📅 **Release Date:** ${date}`,
+            `🔗 **GitHub Release:** ${url}`,
+            "",
+            body,
+          ].join("\n").trim();
+
+          // Split cleanly under Discord's 2000-character limit
+          const chunks = [];
+          let remaining = fullMessage;
+          while (remaining.length > 1950) {
+            let cut = remaining.lastIndexOf("\n", 1950);
+            if (cut < 500) cut = 1950;
+            chunks.push(remaining.slice(0, cut).trim());
+            remaining = remaining.slice(cut).trim();
+          }
+          if (remaining.length > 0) chunks.push(remaining);
+
+          (async () => {
+            for (const content of chunks) {
+              const res = await fetch(webhookUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  username: "Imp",
+                  content,
+                }),
+              });
+              if (!res.ok) {
+                const text = await res.text();
+                throw new Error(`Discord webhook failed (${res.status}): ${text}`);
+              }
+              await new Promise((r) => setTimeout(r, 800));
+            }
+            console.log(`Posted ${chunks.length} message(s) to Discord as Imp.`);
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF

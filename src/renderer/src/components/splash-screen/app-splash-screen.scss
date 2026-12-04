@@ -1,0 +1,243 @@
+@use "../../scss/globals.scss";
+
+@font-face {
+  font-family: "Angel Wish";
+  src:
+    url("../../assets/fonts/AngelWish.otf") format("opentype"),
+    url("../../assets/fonts/AngelWish.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.app-splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background-color: globals.$dark-background-color;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  pointer-events: all;
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s ease;
+
+  &--fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &--compact {
+    .app-splash-screen__content {
+      gap: 20px;
+      max-width: 60vw;
+    }
+
+    .app-splash-screen__logo-wrapper {
+      width: 40vmin;
+      max-width: 40vw;
+      max-height: 40vh;
+    }
+
+    .app-splash-screen__logo {
+      width: 100%;
+      height: auto;
+      max-height: 40vh;
+      object-fit: contain;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 2.5vw, 32px);
+    width: 100%;
+    max-width: clamp(340px, 50vw, 640px);
+    padding: 0 24px;
+    text-align: center;
+  }
+
+  &__logo-wrapper {
+    position: relative;
+    width: clamp(220px, 32vw, 420px);
+    max-width: 90vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(globals.$brand-teal, 0.28) 0%,
+        rgba(155, 77, 202, 0.18) 50%,
+        transparent 75%
+      );
+      filter: blur(28px);
+      animation: splash-pulse-glow 3s ease-in-out infinite;
+      z-index: 1;
+    }
+  }
+
+  &__logo {
+    width: 100%;
+    height: auto;
+    max-height: clamp(220px, 46vh, 480px);
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 24px rgba(globals.$brand-teal, 0.35));
+    animation: splash-logo-breathe 2.8s ease-in-out infinite alternate;
+  }
+
+  &__persona {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(globals.$spacing-unit * 1.5);
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  &__title {
+    font-family: "Angel Wish", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: clamp(24px, 3.2vw, 40px);
+    letter-spacing: 0.08em;
+    color: globals.$body-color;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    span {
+      font-family: "Hiragino Kaku Gothic StdN", "Hiragino Sans", sans-serif;
+      font-size: clamp(14px, 1.8vw, 22px);
+      color: var(--color-accent, globals.$brand-teal);
+      letter-spacing: 0.12em;
+    }
+  }
+
+  &__quote {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: clamp(13px, 1.6vw, 17px);
+    font-weight: 500;
+    color: globals.$muted-color;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    animation: splash-quote-fade 0.4s ease;
+
+    &::before,
+    &::after {
+      content: '"';
+      color: var(--color-accent, globals.$brand-teal);
+      opacity: 0.7;
+    }
+  }
+
+  &__progress-track {
+    width: clamp(200px, 26vw, 360px);
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    margin-top: 4px;
+  }
+
+  &__progress-bar {
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-accent, globals.$brand-teal),
+      globals.$brand-blue,
+      transparent
+    );
+    border-radius: 2px;
+    position: absolute;
+    animation: splash-bar-sweep 1.6s ease-in-out infinite;
+
+    &--determinate {
+      left: 0;
+      animation: none;
+      background: linear-gradient(
+        90deg,
+        var(--color-accent, globals.$brand-teal),
+        globals.$brand-blue
+      );
+      transition: width 0.2s ease-out;
+    }
+  }
+
+  &__update-status {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: clamp(13px, 1.5vw, 16px);
+    font-weight: 600;
+    color: globals.$body-color;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  &__update-percent {
+    color: var(--color-accent, globals.$brand-teal);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes splash-pulse-glow {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+}
+
+@keyframes splash-logo-breathe {
+  0% {
+    transform: scale(0.97) rotate(-0.5deg);
+  }
+  100% {
+    transform: scale(1.03) rotate(0.5deg);
+  }
+}
+
+@keyframes splash-bar-sweep {
+  0% {
+    left: -40%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes splash-quote-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

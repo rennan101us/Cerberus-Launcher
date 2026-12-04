@@ -1,0 +1,42 @@
+.bp-music-player-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(0 0 0 / 45%);
+
+  &__panel {
+    width: 100%;
+    padding: 12px 24px;
+    background: #10121a;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .bp-music-bottom-bar {
+    margin: 0;
+    padding-inline: 0;
+  }
+
+  .bp-music-bottom-bar__queue-anchor {
+    position: relative;
+  }
+}
+
+.bp-music-bottom-bar input[data-focused="true"],
+.bp-music-bottom-bar input[data-focus-visible="true"],
+.bp-music-player-overlay button[data-focused="true"],
+.bp-music-player-overlay button[data-focus-visible="true"] {
+  outline: 2px solid var(--bp-highlight);
+  outline-offset: 3px;
+}
+
+.bp-music-bottom-bar input[data-music-adjusting="true"] {
+  box-shadow: 0 0 0 4px var(--bp-highlight);
+}

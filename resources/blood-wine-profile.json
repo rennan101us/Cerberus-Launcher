@@ -1,0 +1,28 @@
+{
+  "name": "Cerberus Blood Wine Runtime Profile",
+  "version": "1.0.0",
+  "defaultBottleName": "Cerberus Bottle",
+  "recommendedBackend": "d3dmetal",
+  "syncMode": "msync",
+  "highResolutionMode": true,
+  "requiredRuntimes": [
+    "vcrun2022",
+    "directx9_jun2010",
+    "d3dcompiler_47",
+    "xaudio2_7",
+    "corefonts"
+  ],
+  "dllOverrides": {
+    "d3dcompiler_47": "native,builtin",
+    "d3dx9_43": "native,builtin",
+    "d3dx10_43": "native,builtin",
+    "d3dx11_43": "native,builtin",
+    "xaudio2_7": "native,builtin",
+    "vcruntime140": "native,builtin",
+    "vcruntime140_1": "native,builtin",
+    "msvcp140": "native,builtin",
+    "ucrtbase": "native,builtin",
+    "winmm": "native,builtin",
+    "dinput8": "native,builtin"
+  }
+}

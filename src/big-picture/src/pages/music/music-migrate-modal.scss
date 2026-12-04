@@ -1,0 +1,21 @@
+.bp-music-migration-dialog {
+  width: min(95vw, 760px);
+  .modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .modal__content { min-height: 0; }
+}
+
+.bp-music-migration-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 12px;
+
+  li { padding: 12px; border: 2px solid transparent; border-radius: 8px; }
+  li:focus-visible, li[data-focus-visible="true"], li[data-focused="true"],
+  button:focus-visible, button[data-focus-visible="true"], button[data-focused="true"] {
+    border-color: var(--bp-highlight);
+    box-shadow: 0 0 0 2px var(--bp-highlight);
+    outline: none;
+  }
+  .input-container { flex: 1; min-width: 0; }
+}

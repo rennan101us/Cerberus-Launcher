@@ -1,0 +1,104 @@
+import { registerEvent } from "../register-event";
+import { HydraApi } from "@main/services";
+
+interface HydraApiCallPayload {
+  method:
+    | "get"
+    | "getResponse"
+    | "post"
+    | "postResponse"
+    | "put"
+    | "patch"
+    | "delete";
+  url: string;
+  data?: unknown;
+  params?: unknown;
+  options?: {
+    needsAuth?: boolean;
+    needsSubscription?: boolean;
+    ifModifiedSince?: Date;
+    acceptedStatuses?: number[];
+    timeout?: number;
+  };
+}
+
+const hydraApiCall = async (
+  _event: Electron.IpcMainInvokeEvent,
+  payload: HydraApiCallPayload
+) => {
+  const { method, url, data, params, options } = payload;
+
+  if (
+    (options?.needsAuth === true || options?.needsSubscription === true) &&
+    !HydraApi.getAuthContext()
+  ) {
+    throw new Error("Online authentication is unavailable in this Cerberus installation");
+  }
+
+  if (method === "put" || method === "patch" || method === "delete") {
+    throw new Error(
+      `The online API is read-only in Cerberus: blocked ${method.toUpperCase()} ${url}`
+    );
+  }
+
+  const hydraApiOptions = {
+    ...options,
+    needsAuth: options?.needsAuth ?? false,
+    needsSubscription: options?.needsSubscription ?? false,
+    validateStatus: options?.acceptedStatuses
+      ? (status: number) =>
+          status !== 401 &&
+          (options.acceptedStatuses?.includes(status) ?? false)
+      : undefined,
+  };
+
+  const getErrorMessage = (error: unknown): string | null => {
+    if (typeof error === "object" && error !== null) {
+      const response = (
+        error as { response?: { data?: { message?: unknown } } }
+      ).response;
+      const responseMessage = response?.data?.message;
+
+      if (typeof responseMessage === "string") {
+        return responseMessage;
+      }
+    }
+
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+
+    return null;
+  };
+
+  try {
+    let request: Promise<unknown>;
+
+    switch (method) {
+      case "get":
+        request = HydraApi.get(url, params, hydraApiOptions);
+        break;
+      case "getResponse":
+        request = HydraApi.getResponse(url, params, hydraApiOptions).then(
+          ({ status, data }) => ({ status, data })
+        );
+        break;
+      case "post":
+        request = HydraApi.post(url, data, hydraApiOptions);
+        break;
+      case "postResponse":
+        request = HydraApi.postResponse(url, data, hydraApiOptions);
+        break;
+      default:
+        throw new Error(`Unsupported HTTP method: ${method}`);
+    }
+
+    return await request;
+  } catch (error) {
+    const errorMessage = getErrorMessage(error);
+    throw new Error(errorMessage ?? "hydra-api-call-failed");
+  }
+};
+
+registerEvent("hydraApiCall", hydraApiCall);
+registerEvent("hasHydraSession", () => Boolean(HydraApi.getAuthContext()));

@@ -1,0 +1,22 @@
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="amazon-luna-official-bg" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9146FF" />
+      <stop offset="55%" stop-color="#6A26CD" />
+      <stop offset="100%" stop-color="#45158C" />
+    </linearGradient>
+    <linearGradient id="amazon-luna-official-accent" x1="14" y1="5" x2="20" y2="11" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D0FF" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+  </defs>
+  <rect width="24" height="24" rx="5.5" fill="url(#amazon-luna-official-bg)" />
+  <path
+    d="M15.95 6.05C14.85 5.25 13.48 4.8 12 4.8C8.14 4.8 5 7.94 5 11.8C5 15.66 8.14 18.8 12 18.8C15.18 18.8 17.86 16.67 18.72 13.76C17.68 14.42 16.44 14.8 15.12 14.8C11.66 14.8 8.85 12 8.85 8.54C8.85 7.12 9.33 5.82 10.14 4.78C12.26 4.86 14.26 5.34 15.95 6.05Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M16.95 6.4L17.55 8.05L19.2 8.65L17.55 9.25L16.95 10.9L16.35 9.25L14.7 8.65L16.35 8.05L16.95 6.4Z"
+    fill="url(#amazon-luna-official-accent)"
+  />
+</svg>

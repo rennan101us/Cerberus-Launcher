@@ -1,0 +1,115 @@
+import { getLibraryOperationalGame } from "@shared";
+import type { LibraryGame } from "@types";
+import { useCallback } from "react";
+import { getClassicsLaunchErrorCode } from "@renderer/helpers";
+import { IS_DESKTOP } from "../../../constants";
+import { NavigationAudioService } from "../../../services";
+import { useBigPictureToast } from "../../../hooks";
+
+const CLASSICS_LAUNCH_ERROR_TOASTS: Record<
+  string,
+  { title: string; message: string }
+> = {
+  RETROARCH_NOT_CONFIGURED: {
+    title: "RetroArch not configured",
+    message: "Configure RetroArch in Settings before launching this game.",
+  },
+  CORE_NOT_INSTALLED: {
+    title: "Core not installed",
+    message: "Download the RetroArch core for this platform in Settings.",
+  },
+  EMULATOR_NOT_CONFIGURED: {
+    title: "Emulator not configured",
+    message: "Configure the emulator for this platform in Settings.",
+  },
+  BIOS_NOT_CONFIGURED: {
+    title: "BIOS not configured",
+    message: "Add the BIOS files for this platform in Settings.",
+  },
+  RECOMPILATION_NEEDS_SETUP: {
+    title: "PC version not ready",
+    message: "Open this game in Cerberus to choose the ROM for its PC version.",
+  },
+  NO_DISC: {
+    title: "No disc found",
+    message: "Add or rescan discs for this Classics game before launching.",
+  },
+};
+
+export function useLibraryLaunchGame(
+  onMissingExecutable: (game: LibraryGame) => void
+) {
+  const { showErrorToast } = useBigPictureToast();
+
+  return useCallback(
+    async (entry: LibraryGame) => {
+      const game = getLibraryOperationalGame(entry);
+      if (!IS_DESKTOP) return;
+
+      if (game.shop === "launchbox") {
+        if ((game.discs?.length ?? 0) === 0) {
+          onMissingExecutable(game);
+          return;
+        }
+
+        NavigationAudioService.getInstance().play("launch");
+        try {
+          await globalThis.window.electron.openClassicsGame(
+            game.shop,
+            game.objectId,
+            game.selectedDiscPath ?? undefined
+          );
+          globalThis.window.dispatchEvent(new Event("library-update"));
+        } catch (error) {
+          const code = getClassicsLaunchErrorCode(error);
+          // The port is already open: nothing failed.
+          if (code === "RECOMPILATION_ALREADY_RUNNING") return;
+          const toast = (code && CLASSICS_LAUNCH_ERROR_TOASTS[code]) || {
+            title: "Launch failed",
+            message: "Cerberus could not launch this Classics game.",
+          };
+          showErrorToast(toast.title, { message: toast.message });
+        }
+        return;
+      }
+
+      if (game.shop === "geforce_now") {
+        NavigationAudioService.getInstance().play("launch");
+        await globalThis.window.electron.openGame(
+          "geforce_now",
+          game.objectId,
+          ""
+        );
+        return;
+      }
+
+      if (game.shop === "xbox" || game.shop === "luna") {
+        NavigationAudioService.getInstance().play("launch");
+        const savedLunaUrl = game.launchOptions?.trim();
+        const cloudUrl =
+          game.shop === "xbox"
+            ? `https://www.xbox.com/play/launch/${game.objectId}`
+            : savedLunaUrl &&
+                /^https:\/\/luna\.amazon\.[a-z.]+\/game\//i.test(savedLunaUrl)
+              ? savedLunaUrl
+              : `https://luna.amazon.com/game/${game.objectId}`;
+        await globalThis.window.electron.browser?.openTab(cloudUrl);
+        return;
+      }
+
+      if (!game.executablePath) {
+        onMissingExecutable(game);
+        return;
+      }
+
+      NavigationAudioService.getInstance().play("launch");
+      await globalThis.window.electron.openGame(
+        game.shop,
+        game.objectId,
+        game.executablePath,
+        game.launchOptions
+      );
+    },
+    [onMissingExecutable, showErrorToast]
+  );
+}

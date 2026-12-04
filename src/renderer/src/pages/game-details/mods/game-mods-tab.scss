@@ -1,0 +1,170 @@
+@use "../../../scss/globals.scss";
+
+.game-mods-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: globals.$body-color;
+    }
+
+    p {
+      margin: 3px 0 0;
+      font-size: globals.$small-font-size;
+      color: globals.$muted-color;
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__search {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid globals.$border-color;
+    border-radius: 6px;
+    color: globals.$body-color;
+    padding: 7px 10px;
+    font-size: globals.$small-font-size;
+    min-width: 180px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    border: 1px solid globals.$border-color;
+    background: globals.$background-color;
+    overflow: hidden;
+  }
+
+  &__thumb {
+    width: 100%;
+    height: 132px;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.04);
+
+    &--placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: globals.$muted-color;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    flex: 1;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  &__source {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(250, 204, 21, 0.14);
+    color: #fde047;
+    font-weight: 700;
+  }
+
+  &__category {
+    color: globals.$muted-color;
+  }
+
+  &__installed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #86efac;
+    font-weight: 600;
+    margin-left: auto;
+  }
+
+  &__name {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: globals.$body-color;
+    line-height: 1.3;
+  }
+
+  &__author {
+    margin: 0;
+    font-size: 12px;
+    color: globals.$muted-color;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  &__ext-link {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid globals.$border-color;
+    border-radius: 6px;
+    color: globals.$muted-color;
+    padding: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      color: globals.$body-color;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  &__spin {
+    animation: gameModsSpin 1s linear infinite;
+  }
+}
+
+@keyframes gameModsSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

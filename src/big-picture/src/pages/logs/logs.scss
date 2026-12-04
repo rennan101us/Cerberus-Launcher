@@ -1,0 +1,104 @@
+.bp-logs-page {
+  margin-top: calc(-1 * var(--big-picture-header-height));
+  width: 100%;
+  min-width: 0;
+  height: calc(100% + var(--big-picture-header-height));
+  min-height: calc(100% + var(--big-picture-header-height));
+  padding: calc(var(--spacing-unit) * 20) calc(var(--spacing-unit) * 16)
+    calc(var(--spacing-unit) * 8);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) * 4);
+  background: var(--background);
+  color: var(--text);
+  overflow: hidden;
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing-unit) * 3);
+    flex-wrap: wrap;
+  }
+
+  &__search {
+    flex: 1 1 280px;
+    min-width: 240px;
+  }
+
+  &__count {
+    color: var(--text-secondary);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  &__console {
+    flex: 1 1 0;
+    min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--secondary-border);
+    border-radius: 12px;
+    padding: calc(var(--spacing-unit) * 4);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  &__entry {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+
+    &:hover {
+      background: var(--secondary);
+    }
+  }
+
+  &__time {
+    color: var(--text-secondary);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  &__badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+
+    &--info {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+    &--step {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+    &--success {
+      background: var(--sucess-background);
+      color: var(--success);
+    }
+    &--warning {
+      background: var(--alert-background);
+      color: var(--alert);
+    }
+    &--error {
+      background: var(--error-background);
+      color: var(--error);
+    }
+  }
+
+  &__source {
+    color: var(--text-secondary);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  &__message {
+    color: var(--text);
+    word-break: break-word;
+  }
+}

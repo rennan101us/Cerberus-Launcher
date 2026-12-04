@@ -1,0 +1,8 @@
+name = "cerberus-catalog"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+CATALOG_CACHE_TTL_SEARCH = "21600"
+CATALOG_CACHE_TTL_DETAILS = "86400"
+CATALOG_CACHE_TTL_ASSETS = "604800"

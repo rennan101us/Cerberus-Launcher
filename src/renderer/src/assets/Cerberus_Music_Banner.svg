@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1600 540"
+     width="1600"
+     height="540"
+     role="img"
+     aria-labelledby="cerberus-music-title cerberus-music-desc">
+  <title id="cerberus-music-title">Cerberus Music · Animated Hero Banner</title>
+  <desc id="cerberus-music-desc">Banner hero horizontal retro-cyber monocromático com Cerberus_Happy_Idle.svg enquadrada nos olhos, óculos e chifres, janelas OS flutuantes (MUSIC.EXE, LOVE.EXE, ERROR), textos em japonês ケルベロス・ミュージック e suporte a --banner-accent.</desc>
+
+  <style>
+    :root {
+      --banner-accent: #ffffff;
+      --banner-accent-glow: rgba(255, 255, 255, 0.58);
+      --banner-bg: #030305;
+      --banner-line: rgba(255, 255, 255, 0.86);
+      --banner-line-dim: rgba(255, 255, 255, 0.24);
+    }
+
+    .hud-font {
+      font-family: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+      letter-spacing: 0.12em;
+    }
+
+    .jp-font {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 0.18em;
+    }
+
+    .accent-fill {
+      fill: var(--banner-accent, #ffffff);
+    }
+
+    .accent-stroke {
+      stroke: var(--banner-accent, #ffffff);
+    }
+
+    /* Loading audio progress bar */
+    .audio-bar-fill {
+      transform-box: fill-box;
+      transform-origin: 0% 50%;
+      animation: cerberus-loading 6s ease-in-out infinite;
+    }
+
+    @keyframes cerberus-loading {
+      0%   { transform: scaleX(0.14); }
+      45%  { transform: scaleX(0.76); }
+      78%  { transform: scaleX(0.96); }
+      92%  { transform: scaleX(1); }
+      100% { transform: scaleX(0.14); }
+    }
+
+    /* 5 Pixel hearts sequential fill */
+    .heart-fill-1 { animation: heart-seq 5s steps(1) infinite 0s; }
+    .heart-fill-2 { animation: heart-seq 5s steps(1) infinite 0.7s; }
+    .heart-fill-3 { animation: heart-seq 5s steps(1) infinite 1.4s; }
+    .heart-fill-4 { animation: heart-seq 5s steps(1) infinite 2.1s; }
+    .heart-fill-5 { animation: heart-seq 5s steps(1) infinite 2.8s; }
+
+    @keyframes heart-seq {
+      0%, 72%   { opacity: 1; }
+      73%, 100% { opacity: 0.14; }
+    }
+
+    /* LOVE.EXE pulsing pixel heart */
+    .love-heart {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: heart-pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes heart-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      30%      { transform: scale(1.1); opacity: 1; }
+      55%      { transform: scale(0.97); opacity: 0.9; }
+    }
+
+    /* Subtle floating motion for OS windows */
+    .float-slow {
+      animation: float-y 7s ease-in-out infinite;
+    }
+
+    .float-slow-alt {
+      animation: float-y 7s ease-in-out infinite -3.5s;
+    }
+
+    @keyframes float-y {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    /* Blinking status dot */
+    .blink-dot {
+      animation: dot-blink 1.4s steps(2) infinite;
+    }
+
+    @keyframes dot-blink {
+      0%   { opacity: 1; }
+      100% { opacity: 0.2; }
+    }
+
+    /* Japanese vertical glow pulse */
+    .jp-glow {
+      animation: jp-pulse 5s ease-in-out infinite;
+    }
+
+    @keyframes jp-pulse {
+      0%, 100% { opacity: 0.78; }
+      50%      { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .audio-bar-fill,
+      .heart-fill-1,
+      .heart-fill-2,
+      .heart-fill-3,
+      .heart-fill-4,
+      .heart-fill-5,
+      .love-heart,
+      .float-slow,
+      .float-slow-alt,
+      .blink-dot,
+      .jp-glow {
+        animation: none !important;
+      }
+      .audio-bar-fill { transform: scaleX(0.72); }
+    }
+  </style>
+
+  <defs>
+    <!-- CRT Scanline Pattern -->
+    <pattern id="crt-scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="rgba(255,255,255,0.032)" />
+      <rect y="2" width="4" height="2" fill="rgba(0,0,0,0.18)" />
+    </pattern>
+
+    <!-- Portrait Inner Scanline Pattern -->
+    <pattern id="portrait-scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="rgba(0,0,0,0.065)" />
+      <rect y="2" width="4" height="2" fill="rgba(255,255,255,0.015)" />
+    </pattern>
+
+    <!-- Soft Glow Filter -->
+    <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Subtle Backdrop Vignette -->
+    <radialGradient id="bg-radial" cx="50%" cy="44%" r="58%">
+      <stop offset="0%" stop-color="#141419" />
+      <stop offset="60%" stop-color="#060609" />
+      <stop offset="100%" stop-color="#020204" />
+    </radialGradient>
+
+    <!-- Bottom Safe Zone Fade for Searchbar & Tabs -->
+    <linearGradient id="bottom-safe-fade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#030305" stop-opacity="0" />
+      <stop offset="42%" stop-color="#030305" stop-opacity="0.72" />
+      <stop offset="76%" stop-color="#030305" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#030305" stop-opacity="1" />
+    </linearGradient>
+
+    <!-- Portrait Window Clip -->
+    <clipPath id="portrait-clip">
+      <rect x="405" y="66" width="790" height="346" rx="22" />
+    </clipPath>
+
+    <!-- Reusable Small Pixel Heart (for top 5-heart meter) -->
+    <path id="pixel-heart-sm" d="M 4 0 H 8 V 2 H 10 V 4 H 12 V 2 H 14 V 0 H 18 V 2 H 20 V 4 H 22 V 10 H 20 V 12 H 18 V 14 H 16 V 16 H 14 V 18 H 12 V 20 H 10 V 18 H 8 V 16 H 6 V 14 H 4 V 12 H 2 V 10 H 0 V 4 H 2 V 2 H 4 Z" />
+
+    <!-- Reusable Large Pixel Heart (for LOVE.EXE) -->
+    <path id="pixel-heart-lg" d="M 10 0 H 22 V 6 H 28 V 12 H 34 V 6 H 40 V 0 H 52 V 6 H 58 V 12 H 64 V 28 H 58 V 34 H 52 V 40 H 46 V 46 H 40 V 52 H 34 V 58 H 28 V 52 H 22 V 46 H 16 V 40 H 10 V 34 H 4 V 28 H 0 V 12 H 4 V 6 H 10 Z" />
+  </defs>
+
+  <!-- ========================================================= -->
+  <!-- 1. BACKGROUND & GEOMETRIC HUD GRID                        -->
+  <!-- ========================================================= -->
+  <rect width="1600" height="540" fill="url(#bg-radial)" />
+
+  <!-- Subtle Geometric Framing Lines (Clear of all JP text & windows) -->
+  <g stroke="var(--banner-line-dim)" stroke-width="1" fill="none">
+    <line x1="60" y1="36" x2="290" y2="36" />
+    <line x1="1310" y1="36" x2="1475" y2="36" />
+    <line x1="60" y1="504" x2="340" y2="504" />
+    <line x1="1260" y1="504" x2="1540" y2="504" />
+    <line x1="60" y1="36" x2="60" y2="140" />
+    <line x1="1540" y1="390" x2="1540" y2="504" />
+    <!-- Subtle tech accent ticks -->
+    <line x1="340" y1="44" x2="540" y2="44" stroke-dasharray="3 6" />
+    <line x1="1060" y1="44" x2="1260" y2="44" stroke-dasharray="3 6" />
+  </g>
+
+  <!-- Corner Brackets (Follow Accent) -->
+  <g class="accent-stroke" stroke-width="2" fill="none" opacity="0.72">
+    <path d="M 42 54 V 26 H 70" />
+    <path d="M 1558 54 V 26 H 1530" />
+    <path d="M 42 486 V 514 H 70" />
+    <path d="M 1558 486 V 514 H 1530" />
+  </g>
+
+  <!-- Top-Right Live Indicator -->
+  <g transform="translate(1488, 30)">
+    <circle cx="0" cy="0" r="3.5" class="accent-fill blink-dot" />
+    <text x="10" y="4" fill="#d8d8e0" font-size="11" font-family="Hiragino Kaku Gothic ProN, sans-serif" letter-spacing="1.5">ライブ</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 2. CENTER PORTRAIT WINDOW — Cerberus_Happy_Idle.svg       -->
+  <!-- ========================================================= -->
+  <g id="cerberus-portrait">
+    <!-- Outer subtle glow frame -->
+    <rect x="403" y="64" width="794" height="350" rx="23" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4" />
+
+    <g clip-path="url(#portrait-clip)">
+      <!-- Dark backdrop inside portrait window -->
+      <rect x="405" y="66" width="790" height="346" fill="#0b0b0e" />
+
+      <!-- Unmodified Cerberus_Happy_Idle.svg zoomed & framed on horns, eyes, and glasses -->
+      <image href="Cerberus_Happy_Idle.svg"
+             x="430"
+             y="-180"
+             width="780"
+             height="923"
+             preserveAspectRatio="xMidYMid meet" />
+
+      <!-- CRT Scanline overlay inside portrait -->
+      <rect x="405" y="66" width="790" height="346" fill="url(#portrait-scanlines)" />
+    </g>
+
+    <!-- Crisp Portrait Frame Border -->
+    <rect x="405" y="66" width="790" height="346" rx="22" fill="none" stroke="var(--banner-line)" stroke-width="2" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 3. BOTTOM SAFE ZONE VIGNETTE (FOR SEARCHBAR & TABS)       -->
+  <!-- ========================================================= -->
+  <rect x="0" y="346" width="1600" height="194" fill="url(#bottom-safe-fade)" />
+
+  <!-- ========================================================= -->
+  <!-- 4. FLOATING RETRO-CYBER OS WINDOWS & HUD                  -->
+  <!-- ========================================================= -->
+
+  <!-- Top-Center: 5 Pixel Hearts Meter -->
+  <g id="top-hearts" transform="translate(718, 22)" filter="url(#soft-glow)">
+    <g transform="translate(0, 0)">
+      <use href="#pixel-heart-sm" fill="none" stroke="var(--banner-line)" stroke-width="1.5" />
+      <use href="#pixel-heart-sm" class="accent-fill heart-fill-1" />
+    </g>
+    <g transform="translate(34, 0)">
+      <use href="#pixel-heart-sm" fill="none" stroke="var(--banner-line)" stroke-width="1.5" />
+      <use href="#pixel-heart-sm" class="accent-fill heart-fill-2" />
+    </g>
+    <g transform="translate(68, 0)">
+      <use href="#pixel-heart-sm" fill="none" stroke="var(--banner-line)" stroke-width="1.5" />
+      <use href="#pixel-heart-sm" class="accent-fill heart-fill-3" />
+    </g>
+    <g transform="translate(102, 0)">
+      <use href="#pixel-heart-sm" fill="none" stroke="var(--banner-line)" stroke-width="1.5" />
+      <use href="#pixel-heart-sm" class="accent-fill heart-fill-4" />
+    </g>
+    <g transform="translate(136, 0)">
+      <use href="#pixel-heart-sm" fill="none" stroke="var(--banner-line)" stroke-width="1.5" />
+      <use href="#pixel-heart-sm" class="accent-fill heart-fill-5" />
+    </g>
+  </g>
+
+  <!-- Top-Left Window: MUSIC.EXE -->
+  <g id="win-music-exe" transform="translate(124, 84)">
+    <g class="float-slow">
+      <rect width="328" height="104" rx="7" fill="rgba(6,6,9,0.92)" stroke="var(--banner-line)" stroke-width="1.6" />
+      <!-- Title Bar -->
+      <path d="M 1 7 A 6 6 0 0 1 7 1 H 321 A 6 6 0 0 1 327 7 V 23 H 1 Z" fill="rgba(255,255,255,0.92)" />
+      <text x="12" y="16" fill="#050507" font-size="11" font-weight="700" class="hud-font">MUSIC.EXE</text>
+      <!-- Window Controls -->
+      <g stroke="#050507" stroke-width="1.4" fill="none">
+        <line x1="280" y1="13" x2="288" y2="13" />
+        <rect x="295" y="8" width="8" height="8" />
+        <path d="M 310 8 L 318 16 M 318 8 L 310 16" />
+      </g>
+      <!-- Body Content -->
+      <text x="164" y="54" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600" class="hud-font">LOADING AUDIO...</text>
+      <!-- Progress Bar Track -->
+      <rect x="28" y="68" width="272" height="16" rx="3" fill="#0d0d12" stroke="var(--banner-line)" stroke-width="1.2" />
+      <!-- Progress Bar Fill (Follows Accent) -->
+      <rect x="31" y="71" width="266" height="10" rx="2" class="accent-fill audio-bar-fill" />
+    </g>
+  </g>
+
+  <!-- Left Vertical Japanese Caption: ケルベロス・ミュージック (Clear of MUSIC.EXE, ERROR & bottom line) -->
+  <g id="jp-left" transform="translate(152, 214)" filter="url(#soft-glow)">
+    <text x="0" y="0" font-size="14" font-weight="600" class="jp-font accent-fill jp-glow">ケルベロス・ミュージック</text>
+  </g>
+
+  <!-- Bottom-Left Window: ERROR (OK :() -->
+  <g id="win-error" transform="translate(238, 342)">
+    <g class="float-slow-alt">
+      <rect width="184" height="84" rx="7" fill="rgba(6,6,9,0.94)" stroke="var(--banner-line)" stroke-width="1.6" />
+      <path d="M 1 7 A 6 6 0 0 1 7 1 H 177 A 6 6 0 0 1 183 7 V 21 H 1 Z" fill="rgba(255,255,255,0.9)" />
+      <text x="10" y="15" fill="#050507" font-size="10.5" font-weight="700" class="hud-font">ERROR</text>
+      <g stroke="#050507" stroke-width="1.3" fill="none">
+        <rect x="150" y="7" width="7" height="7" />
+        <path d="M 164 7 L 171 14 M 171 7 L 164 14" />
+      </g>
+      <!-- OK :( Button -->
+      <rect x="52" y="38" width="80" height="28" rx="4" fill="#101016" stroke="var(--banner-line)" stroke-width="1.3" />
+      <text x="92" y="56" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600" class="hud-font">OK :(</text>
+    </g>
+  </g>
+
+  <!-- Top-Right Vertical Pill: ケルベロス -->
+  <g id="jp-pill" transform="translate(1152, 62)">
+    <g class="float-slow-alt">
+      <rect width="42" height="148" rx="21" fill="rgba(6,6,9,0.92)" stroke="var(--banner-line)" stroke-width="1.6" />
+      <text x="21" y="24" font-size="13.5" font-weight="600" class="jp-font" fill="#ffffff">ケルベロス</text>
+    </g>
+  </g>
+
+  <!-- Top-Right OVERLOAD Label -->
+  <g id="hud-overload" transform="translate(1248, 128)">
+    <circle cx="0" cy="-4" r="3" class="accent-fill blink-dot" />
+    <text x="10" y="0" fill="#e8e8f0" font-size="11" font-weight="600" class="hud-font">OVERLOAD</text>
+    <line x1="-10" y1="8" x2="112" y2="8" stroke="var(--banner-line-dim)" stroke-width="1" />
+  </g>
+
+  <!-- Mid-Right Window: LOVE.EXE -->
+  <g id="win-love-exe" transform="translate(1218, 158)">
+    <g class="float-slow">
+      <rect width="176" height="136" rx="7" fill="rgba(6,6,9,0.92)" stroke="var(--banner-line)" stroke-width="1.6" />
+      <path d="M 1 7 A 6 6 0 0 1 7 1 H 169 A 6 6 0 0 1 175 7 V 22 H 1 Z" fill="rgba(255,255,255,0.92)" />
+      <text x="10" y="15" fill="#050507" font-size="10.5" font-weight="700" class="hud-font">LOVE.EXE</text>
+      <g stroke="#050507" stroke-width="1.3" fill="none">
+        <line x1="132" y1="12" x2="139" y2="12" />
+        <rect x="145" y="7" width="7" height="7" />
+        <path d="M 159 7 L 166 14 M 166 7 L 159 14" />
+      </g>
+      <!-- Pulsing Pixel Heart (Follows Accent) -->
+      <g transform="translate(56, 48)" filter="url(#soft-glow)">
+        <use href="#pixel-heart-lg" class="accent-fill love-heart" />
+      </g>
+    </g>
+  </g>
+
+  <!-- Right Vertical Japanese Caption: ケルベロス・ミュージック (Clear of LOVE.EXE, right edge & bottom line) -->
+  <g id="jp-right" transform="translate(1456, 154)" filter="url(#soft-glow)">
+    <text x="0" y="0" font-size="14" font-weight="600" class="jp-font accent-fill jp-glow">ケルベロス・ミュージック</text>
+  </g>
+
+  <!-- Global Subtle CRT Scanlines -->
+  <rect width="1600" height="540" fill="url(#crt-scanlines)" pointer-events="none" />
+</svg>

@@ -1,0 +1,43 @@
+.bp-music-track-links {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.bp-music-track-links__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  padding: 0;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+
+  &:hover,
+  &:focus-visible,
+  &[data-focused="true"] {
+    color: #fff;
+    text-decoration: underline;
+  }
+}
+
+.bp-music-track-links__sep {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}

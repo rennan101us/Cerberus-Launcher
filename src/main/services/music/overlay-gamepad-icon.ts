@@ -1,0 +1,1 @@
+export const overlayGamepadIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 6h11.6a3.6 3.6 0 0 1 3.5 2.8l1.1 5.8a3 3 0 0 1-5 2.8L15 15H9l-2.4 2.4a3 3 0 0 1-5-2.8l1.1-5.8A3.6 3.6 0 0 1 6.2 6Z"/><path d="M8 9v4M6 11h4m6.5 0h.01m2.5 2h.01"/></svg>';

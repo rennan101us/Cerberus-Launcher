@@ -1,0 +1,258 @@
+.portwatch-race {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portwatch-race__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.portwatch-race__score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portwatch-race__score-value {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #7a5cff 0%, #ff2e7e 55%, #ff8a3d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.portwatch-race__stage {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.82);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.portwatch-race__source-link {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+
+  &:hover,
+  &:focus-visible,
+  &[data-focused="true"] {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    outline: 2px solid var(--bp-highlight, #ffffff);
+    outline-offset: 2px;
+  }
+}
+
+.portwatch-race__markers {
+  width: 100%;
+}
+
+.portwatch-race__markers-inner {
+  position: relative;
+  width: 100%;
+  height: 76px;
+}
+
+.portwatch-race__lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.portwatch-race__marker {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.18s ease;
+
+  &:hover,
+  &:focus-visible,
+  &[data-focused="true"] {
+    transform: translateX(-50%) translateY(-4px) scale(1.08);
+    outline: none;
+    z-index: 5;
+
+    .portwatch-race__marker-label {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .portwatch-race__marker-avatar {
+      box-shadow: 0 0 0 3px var(--bp-highlight, #ff2e7e);
+    }
+  }
+}
+
+.portwatch-race__marker-label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(15, 16, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 3px 8px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.portwatch-race__marker--leader .portwatch-race__marker-label {
+  opacity: 0.95;
+  border-color: rgba(255, 46, 126, 0.65);
+}
+
+.portwatch-race__marker-avatar {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1a1c24;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+.portwatch-race__marker--leader .portwatch-race__marker-avatar {
+  border-color: #ff2e7e;
+}
+
+.portwatch-race__marker--private .portwatch-race__marker-avatar {
+  border-color: #7a5cff;
+  border-style: dashed;
+}
+
+.portwatch-race__marker-initials {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.portwatch-race__marker-lock {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #7a5cff;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #12131a;
+}
+
+.portwatch-race__bar {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+.portwatch-race__bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7a5cff 0%, #ff2e7e 55%, #ff8a3d 100%);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portwatch-race__ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+}
+
+.portwatch-race__milestones {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  margin-top: 4px;
+}
+
+.portwatch-race__milestone {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+
+  &:first-child {
+    transform: translateX(0);
+  }
+
+  &:last-child {
+    transform: translateX(-100%);
+  }
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.portwatch-race__milestone--reached {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.portwatch-race__milestone--next {
+  color: #ff8a3d;
+}

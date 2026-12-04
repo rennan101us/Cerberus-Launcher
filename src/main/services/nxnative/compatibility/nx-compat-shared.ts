@@ -1,0 +1,49 @@
+export const SEEDDS_README_URL =
+  "https://raw.githubusercontent.com/seedds/nxnative/main/dm/games/README.md";
+
+export const NX2ANDROID_README_URL =
+  "https://raw.githubusercontent.com/shirai91/nx2android/main/README.md";
+
+export const FALLBACK_RECENT_TIMESTAMPS: Record<string, number> = {
+  "0100A3900C3E2000": 1793207710,
+  "01002E7016C46000": 1793201662,
+  "01001F5010DFA000": 1793195846,
+  "0100965017338000": 1793195495,
+  "0100FF500E34A000": 1793183436,
+  "0100B8A026F14000": 1793180603,
+  "0100606026F12000": 1793180600,
+  "010062B01525C000": 1793176619,
+  "0100B8E016F76000": 1793158157,
+  "010056B015FE8000": 1793158150,
+  "010067300059A000": 1793147162,
+  "0100BC300CB48000": 1793142784,
+  "0100D5B026844000": 1793128039,
+  "0100698009C6E000": 1793127142,
+  "010040801A4C8000": 1793123718,
+  "010032E00E6E2000": 1793123433,
+  "0100E95004038000": 1793102788,
+  "010045C014650000": 1793098225,
+  "0100CE4010AAC000": 1793097474,
+  "0100A3D008C5C000": 1793085542,
+  "01006000040C2000": 1793070812,
+  "010074F013262000": 1793059085,
+  "0100317013770000": 1793056426,
+  "01004D300C5AE000": 1793040665,
+  "01009D901BC56000": 1793031222,
+};
+
+export interface AndroidCompatEntry {
+  title: string;
+  versionSummary: string;
+  gpuTier: string;
+  androidReq: string;
+}
+
+export interface ArtworkEntry {
+  name?: string;
+  icon?: string;
+  banner?: string;
+  iconUrl?: string;
+  bannerUrl?: string;
+  category?: string[];
+}

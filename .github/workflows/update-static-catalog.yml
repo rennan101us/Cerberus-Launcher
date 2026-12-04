@@ -1,0 +1,23 @@
+name: Update Static Catalog Index
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate daily static catalog JSON
+        run: node workers/cerberus-catalog/scripts/generate-static-index.mjs workers/cerberus-catalog/dist/catalog-names.json
+      - name: Upload static catalog artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerberus-static-catalog
+          path: workers/cerberus-catalog/dist/catalog-names.json
+          retention-days: 7

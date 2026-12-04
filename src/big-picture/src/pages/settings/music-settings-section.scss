@@ -1,0 +1,8 @@
+.bp-music-genre-checkbox {
+  &:focus-visible,
+  &[data-focused="true"],
+  &[data-focus-visible="true"] {
+    outline: 2px solid var(--bp-highlight);
+    outline-offset: 4px;
+  }
+}

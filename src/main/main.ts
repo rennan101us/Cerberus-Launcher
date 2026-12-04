@@ -1,0 +1,267 @@
+import { downloadsSublevel } from "./level/sublevels/downloads";
+import { recoverInterruptedInstallers } from "./helpers/recover-interrupted-installers";
+import { orderBy } from "lodash-es";
+import { Downloader } from "@shared";
+import { levelKeys, db } from "./level";
+import { refreshGlobalTrackersUrlCache } from "@main/helpers";
+import { syncRetroAchievementsEmulatorCredentials } from "@main/services/retro-achievements/emulator-credentials/emulator-credential-sync";
+import { reconcileRecompilationDiscs } from "@main/events/recompilation/recompilation-disc";
+import { type Download, type UserPreferences } from "../types";
+import path from "node:path";
+import fs from "node:fs";
+import {
+  SystemPath,
+  CommonRedistManager,
+  TorBoxClient,
+  RealDebridClient,
+  PremiumizeClient,
+  AllDebridClient,
+  DownloadManager,
+  HydraApi,
+  startMainLoop,
+  Ludusavi,
+  Lock,
+  DeckyPlugin,
+  DownloadSourcesChecker,
+  DownloadOrchestrator,
+  Wine,
+  WindowManager,
+  logger,
+  migrateCloudSaveAutomaticSyncDefaults,
+} from "@main/services";
+import { migrateDownloadSources } from "./helpers/migrate-download-sources";
+import { getDirSize } from "./services/download/helpers";
+import { isDebridPendingError } from "./services/download/debrid-files";
+import { GofileApi } from "./services/hosters";
+import { clearLegacyAchievementPersistence } from "./level/clear-legacy-achievements";
+import { migrateEmulatorCloudSaveDefaults } from "./services/cloud-save/automatic-sync-emulator-migration";
+import { watchSteamLibraries } from "./services/steam-integration/steam-install-watcher";
+import { migrateGameVisibilityFields } from "./services/library-sync/game-visibility-migration";
+import { UmuUpdater } from "./services/umu-updater";
+import { setTrackedGamesRunningListenerErrorReporter } from "./services/game-running-state";
+
+const hasMissingSeedFiles = async (download: Download): Promise<boolean> => {
+  if (!download.folderName) return false;
+
+  const downloadTargetPath = path.join(
+    download.downloadPath,
+    download.folderName
+  );
+
+  if (!fs.existsSync(downloadTargetPath)) {
+    return true;
+  }
+
+  const expectedSize = download.selectedFilesSize ?? download.fileSize ?? 0;
+
+  if (expectedSize <= 0) {
+    return false;
+  }
+
+  const currentSize = await getDirSize(downloadTargetPath);
+  return currentSize < expectedSize;
+};
+
+export const loadState = async () => {
+  await Lock.acquireLock();
+  await clearLegacyAchievementPersistence();
+  await migrateCloudSaveAutomaticSyncDefaults();
+  await migrateEmulatorCloudSaveDefaults();
+  await migrateGameVisibilityFields();
+
+  const userPreferences = await db.get<string, UserPreferences | null>(
+    levelKeys.userPreferences,
+    {
+      valueEncoding: "json",
+    }
+  );
+
+  Wine.syncUserPreferences(userPreferences);
+  setTrackedGamesRunningListenerErrorReporter((error) =>
+    logger.error("Tracked games running listener failed", error)
+  );
+
+  await import("./events");
+
+  if (process.platform === "darwin") {
+    import("./services/nxnative/nx-scanner-service")
+      .then(({ NxScannerService }) => NxScannerService.scanAndSyncToLibrary())
+      .catch((err) => logger.warn("Initial NxNative library scan failed", err));
+
+    import("./services/nxnative/nx-repo-service")
+      .then(({ NxRepoService }) =>
+        NxRepoService.autoSyncUpstreamNxnativeIfBehind()
+      )
+      .catch((err) =>
+        logger.warn("Initial NxNative upstream auto-sync failed", err)
+      );
+  }
+
+  if (userPreferences?.realDebridApiToken) {
+    RealDebridClient.authorize(userPreferences.realDebridApiToken);
+  }
+
+  if (userPreferences?.premiumizeApiToken) {
+    PremiumizeClient.authorize(userPreferences.premiumizeApiToken);
+  }
+
+  if (userPreferences?.allDebridApiToken) {
+    AllDebridClient.authorize(userPreferences.allDebridApiToken);
+  }
+
+  if (userPreferences?.torBoxApiToken) {
+    TorBoxClient.authorize(userPreferences.torBoxApiToken);
+  }
+
+  GofileApi.initialize();
+
+  if (
+    userPreferences?.appendGlobalTrackersUrl &&
+    userPreferences?.globalTrackersUrl
+  ) {
+    refreshGlobalTrackersUrlCache().catch((err) =>
+      logger.warn("Failed to refresh global tracker URL cache on startup", err)
+    );
+  }
+
+  Ludusavi.copyConfigFileToUserData();
+  Ludusavi.copyBinaryToUserData();
+
+  if (process.platform === "linux") {
+    DeckyPlugin.checkAndUpdateIfOutdated();
+    void UmuUpdater.checkForUpdates();
+  }
+
+  void watchSteamLibraries();
+  void reconcileRecompilationDiscs();
+  void syncRetroAchievementsEmulatorCredentials();
+
+  await HydraApi.setupApi().then(() => {
+    // Check for new download options on startup (if enabled)
+    (async () => {
+      await migrateDownloadSources().catch((error) =>
+        logger.error("Failed to migrate download sources", error)
+      );
+      await DownloadSourcesChecker.checkForChanges();
+    })();
+  });
+
+  void recoverInterruptedInstallers().catch((error) => {
+    logger.error(
+      "[GameInstaller] Failed to recover interrupted installs",
+      error
+    );
+  });
+
+  const downloadToResume =
+    await DownloadOrchestrator.bootstrapDownloadsOnStartup();
+  const normalizedDownloads = await downloadsSublevel
+    .values()
+    .all()
+    .then((games) => orderBy(games, "timestamp", "desc"));
+
+  const downloadsToSeed: Download[] = [];
+
+  for (const game of normalizedDownloads) {
+    if (
+      !game.shouldSeed ||
+      game.downloader !== Downloader.Torrent ||
+      game.progress !== 1 ||
+      game.status !== "seeding" ||
+      game.uri === null
+    ) {
+      continue;
+    }
+
+    if (!(await hasMissingSeedFiles(game))) {
+      downloadsToSeed.push(game);
+      continue;
+    }
+
+    const gameKey = levelKeys.game(game.shop, game.objectId);
+    const expectedSize = game.selectedFilesSize ?? game.fileSize ?? 0;
+    let progress = game.progress;
+
+    if (game.folderName) {
+      const downloadTargetPath = path.join(game.downloadPath, game.folderName);
+      const currentSize = fs.existsSync(downloadTargetPath)
+        ? await getDirSize(downloadTargetPath)
+        : 0;
+      progress =
+        expectedSize > 0
+          ? Math.min(currentSize / expectedSize, 1)
+          : game.progress;
+    }
+
+    await downloadsSublevel.put(gameKey, {
+      ...game,
+      status: "paused",
+      shouldSeed: false,
+      queued: false,
+      pinnedToHero: false,
+      progress,
+    });
+
+    logger.warn(
+      `[Startup] Seed files missing for ${gameKey}; seeding was disabled`
+    );
+  }
+
+  // Torrents use the native service; HTTP downloads use the JS downloader.
+  const isTorrent = downloadToResume?.downloader === Downloader.Torrent;
+  if (downloadToResume && !isTorrent) {
+    // Initialize torrent seeding, then resume the HTTP download with JS.
+    await DownloadManager.initializeTorrentService(undefined, downloadsToSeed);
+    await DownloadManager.startDownload(downloadToResume).catch(async (err) => {
+      logger.error("Failed to auto-resume download:", err);
+      if (isDebridPendingError(err, downloadToResume.downloader)) {
+        await DownloadOrchestrator.saveAwaitingDebridDownload(downloadToResume);
+      }
+    });
+  } else {
+    await DownloadManager.initializeTorrentService(
+      downloadToResume ?? undefined,
+      downloadsToSeed
+    );
+  }
+
+  WindowManager.sendDownloadsUpdated();
+
+  void import("./services/agent/tasks/prepare-game-workflow")
+    .then(({ initializePreparations }) => initializePreparations())
+    .catch((error) => logger.error("Failed to restore game preparations", error));
+
+  startMainLoop();
+
+  if (process.platform === "win32") {
+    CommonRedistManager.downloadCommonRedist();
+  }
+
+  if (process.platform === "darwin") {
+    void Promise.all([
+      import("./services/crossover/crossover-detector"),
+      import("./services/crossover/installer-safe-bottle"),
+    ])
+      .then(async ([{ CrossOverDetector }, { recoverOrphanedInstallerBottles }]) => {
+        const bottlesDir = await CrossOverDetector.getBottlesDirectory();
+        if (!bottlesDir) return;
+        const recovered = await recoverOrphanedInstallerBottles(bottlesDir);
+        if (recovered.length > 0) {
+          logger.info(
+            `[BloodWine] Auto-recovered orphaned installer safe-mode bottle(s) on boot: ${recovered.join(", ")}`
+          );
+        }
+      })
+      .catch((err) =>
+        logger.warn("[BloodWine] Orphaned installer bottle recovery failed", err)
+      );
+  }
+
+  SystemPath.checkIfPathsAreAvailable();
+
+  import("./services/agent/brain/cerberus-brain-snapshot")
+    .then(({ CerberusBrainSnapshotService }) =>
+      CerberusBrainSnapshotService.syncAllSnapshots(true)
+    )
+    .catch((err) => logger.warn("Initial Cerberus Brain RAG snapshot sync failed", err));
+};
