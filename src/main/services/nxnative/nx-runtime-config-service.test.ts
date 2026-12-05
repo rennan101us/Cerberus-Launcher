@@ -278,7 +278,7 @@ test("Zelda OoT calibrated presets and env generation", async (t) => {
     "0400486024DEC000",
     "The Legend of Zelda: Ocarina of Time"
   );
-  assert.equal(presets.length, 5);
+  assert.equal(presets.length, 6);
   assert.deepEqual(
     presets.map((p: { id: string }) => p.id),
     [
@@ -287,8 +287,19 @@ test("Zelda OoT calibrated presets and env generation", async (t) => {
       "builtin_oot_balanced",
       "builtin_oot_sharp",
       "builtin_oot_best",
+      "builtin_oot_1080p_native",
     ]
   );
+
+  const native1080p = presets.find(
+    (p: { id: string }) => p.id === "builtin_oot_1080p_native"
+  );
+  assert.ok(native1080p, "Should include builtin_oot_1080p_native");
+  assert.equal(native1080p.config.isDockedMode, true);
+  assert.equal(native1080p.config.renderScale, 1.0);
+  assert.equal(native1080p.config.enableMetalFXUpscale, false);
+  assert.equal(native1080p.config.ootUpscalerMode, "off");
+  assert.equal(native1080p.config.ootExperimentalFrameGen, false);
 
   const ootDefault = createDefaultRuntimeConfig(true);
   assert.equal(ootDefault.isDockedMode, false);

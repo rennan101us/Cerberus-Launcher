@@ -1,6 +1,6 @@
 {
   "name": "cerberus",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Cerberus Gaming Platform",
   "main": "./out/main/index.js",
   "author": "Cerberus",

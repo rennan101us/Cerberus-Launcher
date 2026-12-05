@@ -127,6 +127,33 @@ export class NxRuntimeConfigServiceLayer2 extends NxRuntimeConfigServiceLayer1 {
             ootExperimentalFrameGen: false,
           },
         },
+        {
+          id: "builtin_oot_1080p_native",
+          name: "1080p/60fps Nativo (Docked · Sem MetalFX Duplo)",
+          titleId,
+          isBuiltIn: true,
+          createdAt: now,
+          notes:
+            "Melhor dos dois mundos: 60 FPS reais em Docked 1080p nativo (100%), sem MetalFX duplo e sem FrameGen, com Aniso 16x e texturas completas.",
+          config: {
+            ...createDefaultRuntimeConfig(true),
+            selectedPresetId: "builtin_oot_1080p_native",
+            enable60FPS: true,
+            fpsTarget: 60,
+            isDockedMode: true,
+            renderScale: 1.0,
+            enableMetalFXUpscale: false,
+            anisotropicFiltering: 16,
+            textureMipSkip: 0,
+            ootUpscalerMode: "off",
+            ootSharpen: 0.25,
+            ootFixedResolution: true,
+            ootFixedScale: 1.0,
+            ootGfxScaleTier: 0,
+            oot16GBRamMode: false,
+            ootExperimentalFrameGen: false,
+          },
+        },
       ];
     }
 
